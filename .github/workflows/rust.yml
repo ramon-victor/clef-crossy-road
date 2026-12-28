@@ -1,7 +1,7 @@
 name: Rust
 
 # The Tauri backend's tests only change when its crate does, so this runs for changes under
-# src-tauri, weekly (toolchain drift, and it keeps the build cache from expiring) and by hand.
+# src-tauri and by hand.
 on:
   push:
     branches: [main]
@@ -9,8 +9,6 @@ on:
   pull_request:
     paths: ["apps/desktop/src-tauri/**", ".github/workflows/rust.yml"]
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -51,7 +49,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/desktop/src-tauri -> target
-          # Main and the weekly run save; branches and pull requests restore main's cache.
+          # Only main saves; branches and pull requests restore main's cache.
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --locked --lib
         working-directory: apps/desktop/src-tauri
